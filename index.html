@@ -3,69 +3,136 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مربی‌یار ایران | پلتفرم تخصصی مربیان ورزشی</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مربی‌یار ایران | سامانه ملی مربیان</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial;background:#101114;color:#fff;line-height:1.9}
-header{padding:18px 7%;display:flex;justify-content:space-between;align-items:center;background:#191a1e;border-bottom:1px solid #bd963e}
-.logo{font-size:23px;font-weight:bold;color:#e5bd59}
-nav a{color:#fff;text-decoration:none;margin:0 10px;font-size:14px}
-.hero{text-align:center;padding:75px 20px;background:linear-gradient(140deg,#24211a,#111216)}
-.hero h1{font-size:36px;color:#f0c65c}
-.hero p{color:#ddd;max-width:650px;margin:15px auto}
-.btn{display:inline-block;background:#d5ad4e;color:#171717;padding:12px 25px;border-radius:8px;text-decoration:none;font-weight:bold;margin:10px}
-section{padding:45px 7%;text-align:center}
-h2{color:#e6bd5c}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:25px}
-.card{background:#202126;padding:25px;border:1px solid #383838;border-radius:13px}
-.card h3{color:#e5bd59}
-.card p{color:#ccc;font-size:14px}
-footer{text-align:center;padding:25px;background:#191a1e;color:#aaa}
-@media(max-width:600px){header{flex-direction:column}nav{margin-top:12px}.hero h1{font-size:27px}}
+body{margin:0;background:#101114;color:#fff;font-family:Tahoma;line-height:1.9}
+header{padding:16px 6%;background:#191a20;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.logo{font-size:23px;color:#e6bd5c;font-weight:bold}
+nav a{color:white;text-decoration:none;margin:8px;font-size:14px}
+.hero{text-align:center;padding:65px 15px;background:linear-gradient(135deg,#292419,#101114)}
+h1{color:#edc65e;font-size:32px}
+h2,h3{color:#e6bd5c}
+p{color:#ccc}
+button,.btn{background:#d9b251;color:#171717;border:0;padding:12px 22px;border-radius:8px;font-weight:bold;cursor:pointer;text-decoration:none;margin:5px}
+section{padding:35px 6%;text-align:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card,.panel{background:#202127;border:1px solid #393939;padding:22px;border-radius:13px}
+input,select,textarea{display:block;width:100%;padding:12px;margin:12px 0;background:#15161b;border:1px solid #555;border-radius:7px;color:white;font-family:inherit}
+form{max-width:450px;margin:20px auto;text-align:right}
+.hidden{display:none}
+.panel{max-width:850px;margin:20px auto;text-align:right}
+.item{padding:12px;background:#292a30;border-radius:8px;margin:10px 0}
+footer{text-align:center;background:#191a20;padding:25px;color:#aaa}
+@media(max-width:600px){header{justify-content:center;gap:12px}h1{font-size:25px}}
 </style>
 </head>
 <body>
+
 <header>
-<div class="logo">مربی‌یار ایران 🏆</div>
+<div class="logo">🏆 مربی‌یار ایران</div>
 <nav>
 <a href="#home">خانه</a>
-<a href="#services">خدمات</a>
-<a href="#coaches">مربیان</a>
-<a href="#contact">تماس</a>
+<a href="#features">امکانات</a>
+<a href="#login">ورود</a>
+<a href="#register">ثبت‌نام</a>
 </nav>
 </header>
 
-<div class="hero" id="home">
-<h1>مسیر حرفه‌ای شدن از اینجا آغاز می‌شود</h1>
-<p>پلتفرم هوشمند ارتباط مربیان و ورزشکاران ایران؛ طراحی برنامه تمرینی، تغذیه و پیگیری پیشرفت ورزشی در یک محیط حرفه‌ای.</p>
-<a class="btn" href="#coaches">مشاهده مربیان</a>
-<a class="btn" href="#services">شروع فعالیت</a>
+<div id="home" class="hero">
+<h1>آینده ورزش ایران از اینجا آغاز می‌شود</h1>
+<p>سامانه ارتباط مربیان و ورزشکاران سراسر ایران</p>
+<a class="btn" href="#register">عضویت در مربی‌یار</a>
+<a class="btn" href="#features">آشنایی با امکانات</a>
 </div>
 
-<section id="services">
-<h2>امکانات مربی‌یار ایران</h2>
+<section id="features">
+<h2>امکانات سامانه</h2>
 <div class="cards">
-<div class="card"><h3>پنل مربی</h3><p>ساخت پروفایل، معرفی تخصص و مدیریت شاگردان</p></div>
-<div class="card"><h3>پنل شاگرد</h3><p>دسترسی به برنامه‌ها و ارتباط با مربی</p></div>
-<div class="card"><h3>برنامه تمرینی</h3><p>طراحی و مدیریت برنامه‌های اختصاصی ورزشی</p></div>
-<div class="card"><h3>برنامه غذایی</h3><p>مدیریت برنامه تغذیه متناسب با اهداف ورزشی</p></div>
-<div class="card"><h3>پیشرفت ورزشکار</h3><p>ثبت تصاویر و بررسی روند پیشرفت در ماه‌های مختلف</p></div>
-<div class="card"><h3>ارتباط آنلاین</h3><p>ارتباط مستقیم مربی و شاگرد در بستر پلتفرم</p></div>
+<div class="card"><h3>پنل مربی</h3><p>مدیریت شاگردان و برنامه‌ها</p></div>
+<div class="card"><h3>پنل شاگرد</h3><p>دسترسی به برنامه‌های اختصاصی</p></div>
+<div class="card"><h3>برنامه تمرینی</h3><p>طراحی برنامه ورزشی</p></div>
+<div class="card"><h3>برنامه غذایی</h3><p>مدیریت برنامه تغذیه</p></div>
+<div class="card"><h3>گزارش پیشرفت</h3><p>ثبت و بررسی روند پیشرفت</p></div>
+<div class="card"><h3>ارتباط مربی و شاگرد</h3><p>ارتباط در محیط اختصاصی سامانه</p></div>
 </div>
 </section>
 
-<section id="coaches">
-<h2>شبکه مربیان ایران</h2>
-<p>به‌زودی مربیان ورزشی از سراسر ایران می‌توانند در این سامانه پروفایل اختصاصی داشته باشند.</p>
+<section id="register">
+<h2>عضویت در مربی‌یار ایران</h2>
+<form onsubmit="registerDemo(event)">
+<input id="name" placeholder="نام و نام خانوادگی" required>
+<input id="mobile" placeholder="شماره موبایل" type="tel" required>
+<select id="role">
+<option value="coach">مربی ورزشی</option>
+<option value="student">ورزشکار / شاگرد</option>
+</select>
+<input id="city" placeholder="شهر محل فعالیت">
+<button type="submit">ادامه ثبت‌نام</button>
+<p id="registerMessage"></p>
+</form>
 </section>
 
-<section id="contact">
-<h2>مربی‌یار ایران</h2>
-<p>همراه مربیان و ورزشکاران برای ساختن آینده‌ای قوی‌تر</p>
+<section id="login">
+<h2>ورود به سامانه</h2>
+<form onsubmit="loginDemo(event)">
+<input id="loginMobile" placeholder="شماره موبایل" required>
+<select id="loginRole">
+<option value="coach">ورود مربی</option>
+<option value="student">ورود شاگرد</option>
+</select>
+<button type="submit">ورود نمایشی</button>
+<p id="loginMessage"></p>
+</form>
 </section>
 
-<footer>© تمامی حقوق برای پلتفرم مربی‌یار ایران محفوظ است.</footer>
+<section id="dashboard" class="hidden">
+<h2>پنل کاربری</h2>
+<div class="panel">
+<h3 id="welcome"></h3>
+<div id="coachPanel" class="hidden">
+<h3>پنل مربی</h3>
+<div class="item">مدیریت شاگردان</div>
+<div class="item">طراحی برنامه تمرینی</div>
+<div class="item">طراحی برنامه غذایی</div>
+<div class="item">بررسی گزارش پیشرفت</div>
+</div>
+<div id="studentPanel" class="hidden">
+<h3>پنل شاگرد</h3>
+<div class="item">مشاهده برنامه تمرینی</div>
+<div class="item">مشاهده برنامه غذایی</div>
+<div class="item">ثبت گزارش تمرین</div>
+<div class="item">مشاهده روند پیشرفت</div>
+</div>
+<button onclick="logoutDemo()">خروج</button>
+</div>
+</section>
+
+<footer>
+مربی‌یار ایران | همراه مربیان و ورزشکاران کشور 🇮🇷
+</footer>
+
+<script>
+function registerDemo(e){
+e.preventDefault();
+document.getElementById('registerMessage').textContent=
+'فرم نمایشی تکمیل شد. ثبت‌نام واقعی پس از اتصال سامانه فعال می‌شود.';
+}
+function loginDemo(e){
+e.preventDefault();
+let role=document.getElementById('loginRole').value;
+document.getElementById('dashboard').classList.remove('hidden');
+document.getElementById('coachPanel').classList.toggle('hidden',role!=='coach');
+document.getElementById('studentPanel').classList.toggle('hidden',role!=='student');
+document.getElementById('welcome').textContent=
+role==='coach'?'خوش آمدید مربی عزیز':'خوش آمدید ورزشکار عزیز';
+document.getElementById('loginMessage').textContent='';
+document.getElementById('dashboard').scrollIntoView({behavior:'smooth'});
+}
+function logoutDemo(){
+document.getElementById('dashboard').classList.add('hidden');
+}
+</script>
 </body>
 </html>
-
