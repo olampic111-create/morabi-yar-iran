@@ -67,7 +67,10 @@ footer{text-align:center;background:#191a20;padding:25px;color:#aaa}
 <input id="name" placeholder="نام و نام خانوادگی" required maxlength="255">
 <input id="mobile" placeholder="شماره موبایل" type="tel" required maxlength="20">
 <input id="email" placeholder="ایمیل" type="email" required>
-<input id="password" placeholder="رمز عبور (حداقل ۸ کاراکتر)" type="password" required minlength="8">
+<div class="password-box">
+  <input id="password" placeholder="رمز عبور (حداقل ۸ کاراکتر)" type="password" required minlength="8">
+  <button type="button" onclick="togglePassword('password', this)">👁️ نمایش</button>
+</div>
 <select id="role">
 <option value="coach">مربی ورزشی</option>
 <option value="student">ورزشکار / شاگرد</option>
