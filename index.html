@@ -16,14 +16,16 @@ h1{color:#edc65e;font-size:32px}
 h2,h3{color:#e6bd5c}
 p{color:#ccc}
 button,.btn{background:#d9b251;color:#171717;border:0;padding:12px 22px;border-radius:8px;font-weight:bold;cursor:pointer;text-decoration:none;margin:5px}
+button:disabled{opacity:.5;cursor:wait}
 section{padding:35px 6%;text-align:center}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
 .card,.panel{background:#202127;border:1px solid #393939;padding:22px;border-radius:13px}
-input,select,textarea{display:block;width:100%;padding:12px;margin:12px 0;background:#15161b;border:1px solid #555;border-radius:7px;color:white;font-family:inherit}
+input,select{display:block;width:100%;padding:12px;margin:12px 0;background:#15161b;border:1px solid #555;border-radius:7px;color:white;font-family:inherit}
 form{max-width:450px;margin:20px auto;text-align:right}
-.hidden{display:none}
+.hidden{display:none!important}
 .panel{max-width:850px;margin:20px auto;text-align:right}
 .item{padding:12px;background:#292a30;border-radius:8px;margin:10px 0}
+.message{padding:10px;border-radius:8px;overflow-wrap:anywhere}
 footer{text-align:center;background:#191a20;padding:25px;color:#aaa}
 @media(max-width:600px){header{justify-content:center;gap:12px}h1{font-size:25px}}
 </style>
@@ -61,29 +63,27 @@ footer{text-align:center;background:#191a20;padding:25px;color:#aaa}
 
 <section id="register">
 <h2>عضویت در مربی‌یار ایران</h2>
-<form onsubmit="registerDemo(event)">
-<input id="name" placeholder="نام و نام خانوادگی" required>
-<input id="mobile" placeholder="شماره موبایل" type="tel" required>
+<form id="registerForm">
+<input id="name" placeholder="نام و نام خانوادگی" required maxlength="255">
+<input id="mobile" placeholder="شماره موبایل" type="tel" required maxlength="20">
+<input id="email" placeholder="ایمیل" type="email" required>
+<input id="password" placeholder="رمز عبور (حداقل ۸ کاراکتر)" type="password" required minlength="8">
 <select id="role">
 <option value="coach">مربی ورزشی</option>
 <option value="student">ورزشکار / شاگرد</option>
 </select>
-<input id="city" placeholder="شهر محل فعالیت">
-<button type="submit">ادامه ثبت‌نام</button>
-<p id="registerMessage"></p>
+<button id="registerButton" type="submit">ثبت‌نام و ایجاد حساب</button>
+<p id="registerMessage" class="message"></p>
 </form>
 </section>
 
 <section id="login">
 <h2>ورود به سامانه</h2>
-<form onsubmit="loginDemo(event)">
-<input id="loginMobile" placeholder="شماره موبایل" required>
-<select id="loginRole">
-<option value="coach">ورود مربی</option>
-<option value="student">ورود شاگرد</option>
-</select>
-<button type="submit">ورود نمایشی</button>
-<p id="loginMessage"></p>
+<form id="loginForm">
+<input id="loginEmail" placeholder="ایمیل" type="email" required>
+<input id="loginPassword" placeholder="رمز عبور" type="password" required>
+<button id="loginButton" type="submit">ورود</button>
+<p id="loginMessage" class="message"></p>
 </form>
 </section>
 
@@ -105,7 +105,7 @@ footer{text-align:center;background:#191a20;padding:25px;color:#aaa}
 <div class="item">ثبت گزارش تمرین</div>
 <div class="item">مشاهده روند پیشرفت</div>
 </div>
-<button onclick="logoutDemo()">خروج</button>
+<button id="logoutButton" type="button">خروج از حساب</button>
 </div>
 </section>
 
@@ -113,26 +113,166 @@ footer{text-align:center;background:#191a20;padding:25px;color:#aaa}
 مربی‌یار ایران | همراه مربیان و ورزشکاران کشور 🇮🇷
 </footer>
 
-<script>
-function registerDemo(e){
-e.preventDefault();
-document.getElementById('registerMessage').textContent=
-'فرم نمایشی تکمیل شد. ثبت‌نام واقعی پس از اتصال سامانه فعال می‌شود.';
+<script type="module">
+import {
+ Client, Account, TablesDB, ID, Permission, Role
+} from "https://cdn.jsdelivr.net/npm/appwrite@17.0.0";
+
+const client = new Client()
+ .setEndpoint("https://fra.cloud.appwrite.io/v1")
+ .setProject("6b1fd7dd002188b23b49");
+
+const account = new Account(client);
+const tablesDB = new TablesDB(client);
+
+const DATABASE_ID = "6b1fdc4c001ec006f5c9";
+const USERS_TABLE_ID = "6b1fee840035e18e5e84";
+
+const $ = id => document.getElementById(id);
+
+function showMessage(id, message, error=false) {
+ const el = $(id);
+ el.textContent = message;
+ el.style.color = error ? "#ff8585" : "#9ee6a5";
 }
-function loginDemo(e){
-e.preventDefault();
-let role=document.getElementById('loginRole').value;
-document.getElementById('dashboard').classList.remove('hidden');
-document.getElementById('coachPanel').classList.toggle('hidden',role!=='coach');
-document.getElementById('studentPanel').classList.toggle('hidden',role!=='student');
-document.getElementById('welcome').textContent=
-role==='coach'?'خوش آمدید مربی عزیز':'خوش آمدید ورزشکار عزیز';
-document.getElementById('loginMessage').textContent='';
-document.getElementById('dashboard').scrollIntoView({behavior:'smooth'});
+
+function showDashboard(user, profile) {
+ $("dashboard").classList.remove("hidden");
+ $("coachPanel").classList.toggle("hidden", profile.role !== "coach");
+ $("studentPanel").classList.toggle("hidden", profile.role !== "student");
+ $("welcome").textContent = "خوش آمدید " + (profile.fullName || user.name || "");
+ $("dashboard").scrollIntoView({behavior:"smooth"});
 }
-function logoutDemo(){
-document.getElementById('dashboard').classList.add('hidden');
+
+async function getProfile(user) {
+ const result = await tablesDB.listRows({
+  databaseId: DATABASE_ID,
+  tableId: USERS_TABLE_ID,
+  queries: [
+   `equal("authUserId", ["${user.$id}"])`
+  ],
+  total: false
+ });
+ return result.rows[0] || null;
 }
+
+$("registerForm").addEventListener("submit", async event => {
+ event.preventDefault();
+
+ const button = $("registerButton");
+ button.disabled = true;
+ showMessage("registerMessage", "در حال ایجاد حساب...");
+
+ let createdUser = null;
+
+ try {
+  const fullName = $("name").value.trim();
+  const phone = $("mobile").value.trim();
+  const email = $("email").value.trim().toLowerCase();
+  const password = $("password").value;
+  const role = $("role").value;
+
+  createdUser = await account.create({
+   userId: ID.unique(),
+   email,
+   password,
+   name: fullName
+  });
+
+  await account.createEmailPasswordSession({email,password});
+
+  await tablesDB.createRow({
+   databaseId: DATABASE_ID,
+   tableId: USERS_TABLE_ID,
+   rowId: ID.unique(),
+   data: {
+    authUserId: createdUser.$id,
+    fullName,
+    phone,
+    role
+   },
+   permissions: [
+    Permission.read(Role.user(createdUser.$id)),
+    Permission.update(Role.user(createdUser.$id)),
+    Permission.delete(Role.user(createdUser.$id))
+   ]
+  });
+
+  showMessage("registerMessage", "حساب با موفقیت ساخته شد.");
+  $("registerForm").reset();
+
+  const profile = {fullName, phone, role};
+  showDashboard(createdUser, profile);
+
+ } catch(error) {
+  console.error(error);
+  if(createdUser) {
+   showMessage(
+    "registerMessage",
+    "حساب ایجاد شده اما ذخیره مشخصات کامل نشد. لطفاً خطا را برای پشتیبانی ارسال کنید: " + error.message,
+    true
+   );
+  } else {
+   showMessage("registerMessage", "خطا در ثبت‌نام: " + error.message, true);
+  }
+ } finally {
+  button.disabled = false;
+ }
+});
+
+$("loginForm").addEventListener("submit", async event => {
+ event.preventDefault();
+
+ const button = $("loginButton");
+ button.disabled = true;
+ showMessage("loginMessage", "در حال بررسی اطلاعات...");
+
+ try {
+  const email = $("loginEmail").value.trim().toLowerCase();
+  const password = $("loginPassword").value;
+
+  await account.createEmailPasswordSession({email,password});
+
+  const user = await account.get();
+  const profile = await getProfile(user);
+
+  if(!profile) {
+   showMessage("loginMessage", "حساب وارد شد اما پروفایل کاربر پیدا نشد.", true);
+   return;
+  }
+
+  showMessage("loginMessage", "ورود موفق بود.");
+  showDashboard(user, profile);
+
+ } catch(error) {
+  console.error(error);
+  showMessage("loginMessage", "ورود ناموفق: " + error.message, true);
+ } finally {
+  button.disabled = false;
+ }
+});
+
+$("logoutButton").addEventListener("click", async () => {
+ try {
+  await account.deleteSession({sessionId:"current"});
+  $("dashboard").classList.add("hidden");
+  showMessage("loginMessage", "با موفقیت خارج شدید.");
+ } catch(error) {
+  showMessage("loginMessage", "خطا در خروج: " + error.message, true);
+ }
+});
+
+async function restoreSession() {
+ try {
+  const user = await account.get();
+  const profile = await getProfile(user);
+  if(profile) showDashboard(user, profile);
+ } catch(error) {
+  console.log("کاربری وارد نشده است.");
+ }
+}
+
+restoreSession();
 </script>
 </body>
 </html>
