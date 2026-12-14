@@ -1,33 +1,45 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="مربی‌یار ایران — سامانه ملی ارتباط مربیان و ورزشکاران">
 <title>مربی‌یار ایران | سامانه ملی مربیان</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101114;color:#fff;font-family:Tahoma;line-height:1.9}
-header{padding:16px 6%;background:#191a20;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+body{margin:0;background:#101114;color:#fff;font-family:Tahoma,system-ui,sans-serif;line-height:1.9}
+header{padding:16px 6%;background:#191a20;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 .logo{font-size:23px;color:#e6bd5c;font-weight:bold}
+nav{display:flex;flex-wrap:wrap;gap:6px}
 nav a{color:white;text-decoration:none;margin:8px;font-size:14px}
+nav a:hover{color:#e6bd5c}
 .hero{text-align:center;padding:65px 15px;background:linear-gradient(135deg,#292419,#101114)}
 h1{color:#edc65e;font-size:32px}
 h2,h3{color:#e6bd5c}
 p{color:#ccc}
-button,.btn{background:#d9b251;color:#171717;border:0;padding:12px 22px;border-radius:8px;font-weight:bold;cursor:pointer;text-decoration:none;margin:5px}
+button,.btn{background:#d9b251;color:#171717;border:0;padding:12px 22px;border-radius:8px;font-weight:bold;cursor:pointer;text-decoration:none;margin:5px;font-family:inherit;font-size:15px;transition:background .2s}
+button:hover,.btn:hover{background:#e6c96a}
 button:disabled{opacity:.5;cursor:wait}
 section{padding:35px 6%;text-align:center}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
 .card,.panel{background:#202127;border:1px solid #393939;padding:22px;border-radius:13px}
-input,select{display:block;width:100%;padding:12px;margin:12px 0;background:#15161b;border:1px solid #555;border-radius:7px;color:white;font-family:inherit}
+input,select{display:block;width:100%;padding:12px;margin:12px 0;background:#15161b;border:1px solid #555;border-radius:7px;color:white;font-family:inherit;font-size:15px}
+input:focus,select:focus{outline:none;border-color:#d9b251}
 form{max-width:450px;margin:20px auto;text-align:right}
 .hidden{display:none!important}
 .panel{max-width:850px;margin:20px auto;text-align:right}
 .item{padding:12px;background:#292a30;border-radius:8px;margin:10px 0}
-.message{padding:10px;border-radius:8px;overflow-wrap:anywhere}
+.message{padding:10px;border-radius:8px;overflow-wrap:anywhere;min-height:1em}
+.message:empty{display:none}
+.message.error{background:rgba(255,133,133,.08)}
+.message.success{background:rgba(158,230,165,.08)}
+/* باگ ۲: استایل password-box */
+.password-box{display:flex;gap:6px;align-items:center;margin:12px 0}
+.password-box input{margin:0;flex:1}
+.password-box .toggle-btn{margin:0;padding:10px 14px;font-size:13px;background:#2a2b32;color:#e6bd5c;border:1px solid #444}
+.password-box .toggle-btn:hover{background:#353640}
 footer{text-align:center;background:#191a20;padding:25px;color:#aaa}
-@media(max-width:600px){header{justify-content:center;gap:12px}h1{font-size:25px}}
+@media(max-width:600px){header{justify-content:center}h1{font-size:25px}}
 </style>
 </head>
 <body>
@@ -37,8 +49,10 @@ footer{text-align:center;background:#191a20;padding:25px;color:#aaa}
 <nav>
 <a href="#home">خانه</a>
 <a href="#features">امکانات</a>
-<a href="#login">ورود</a>
-<a href="#register">ثبت‌نام</a>
+<a href="#login" class="nav-guest">ورود</a>
+<a href="#register" class="nav-guest">ثبت‌نام</a>
+<a href="#dashboard" class="nav-user hidden">پنل من</a>
+<a href="#" id="navLogout" class="nav-user hidden">خروج</a>
 </nav>
 </header>
 
@@ -61,32 +75,50 @@ footer{text-align:center;background:#191a20;padding:25px;color:#aaa}
 </div>
 </section>
 
-<section id="register">
+<section id="register" class="auth-section">
 <h2>عضویت در مربی‌یار ایران</h2>
-<form id="registerForm">
-<input id="name" placeholder="نام و نام خانوادگی" required maxlength="255">
-<input id="mobile" placeholder="شماره موبایل" type="tel" required maxlength="20">
-<input id="email" placeholder="ایمیل" type="email" required>
-<div class="password-box">
-  <input id="password" placeholder="رمز عبور (حداقل ۸ کاراکتر)" type="password" required minlength="8">
-  <button type="button" onclick="togglePassword('password', this)">👁️ نمایش</button>
-</div>
-<select id="role">
-<option value="coach">مربی ورزشی</option>
-<option value="student">ورزشکار / شاگرد</option>
-</select>
-<button id="registerButton" type="submit">ثبت‌نام و ایجاد حساب</button>
-<p id="registerMessage" class="message"></p>
+<form id="registerForm" novalidate>
+  <label for="name">نام و نام خانوادگی</label>
+  <input id="name" placeholder="مثلاً علی رضایی" required maxlength="100" autocomplete="name">
+
+  <label for="mobile">شماره موبایل</label>
+  <input id="mobile" placeholder="۰۹۱۲۳۴۵۶۷۸۹" type="tel" required maxlength="11" inputmode="numeric" autocomplete="tel">
+
+  <label for="email">ایمیل</label>
+  <input id="email" placeholder="you@example.com" type="email" required autocomplete="email">
+
+  <label for="password">رمز عبور (حداقل ۸ کاراکتر)</label>
+  <div class="password-box">
+    <input id="password" placeholder="رمز عبور" type="password" required minlength="8" autocomplete="new-password">
+    <button type="button" class="toggle-btn" onclick="togglePassword('password', this)">👁️ نمایش</button>
+  </div>
+
+  <label for="passwordConfirm">تکرار رمز عبور</label>
+  <div class="password-box">
+    <input id="passwordConfirm" placeholder="تکرار رمز عبور" type="password" required minlength="8" autocomplete="new-password">
+    <button type="button" class="toggle-btn" onclick="togglePassword('passwordConfirm', this)">👁️ نمایش</button>
+  </div>
+
+  <label for="role">نقش شما</label>
+  <select id="role">
+    <option value="coach">مربی ورزشی</option>
+    <option value="student">ورزشکار / شاگرد</option>
+  </select>
+
+  <button id="registerButton" type="submit">ثبت‌نام و ایجاد حساب</button>
+  <p id="registerMessage" class="message"></p>
 </form>
 </section>
 
-<section id="login">
+<section id="login" class="auth-section">
 <h2>ورود به سامانه</h2>
-<form id="loginForm">
-<input id="loginEmail" placeholder="ایمیل" type="email" required>
-<input id="loginPassword" placeholder="رمز عبور" type="password" required>
-<button id="loginButton" type="submit">ورود</button>
-<p id="loginMessage" class="message"></p>
+<form id="loginForm" novalidate>
+  <label for="loginEmail">ایمیل</label>
+  <input id="loginEmail" placeholder="you@example.com" type="email" required autocomplete="email">
+  <label for="loginPassword">رمز عبور</label>
+  <input id="loginPassword" placeholder="رمز عبور" type="password" required autocomplete="current-password">
+  <button id="loginButton" type="submit">ورود</button>
+  <p id="loginMessage" class="message"></p>
 </form>
 </section>
 
@@ -122,8 +154,8 @@ import {
 } from "https://cdn.jsdelivr.net/npm/appwrite@17.0.0/+esm";
 
 const client = new Client()
- .setEndpoint("https://fra.cloud.appwrite.io/v1")
- .setProject("6b1fd7dd002188b23b49");
+  .setEndpoint("https://fra.cloud.appwrite.io/v1")
+  .setProject("6b1fd7dd002188b23b49");
 
 const account = new Account(client);
 const tablesDB = new TablesDB(client);
@@ -133,146 +165,242 @@ const USERS_TABLE_ID = "6b1fee840035e18e5e84";
 
 const $ = id => document.getElementById(id);
 
-function showMessage(id, message, error=false) {
- const el = $(id);
- el.textContent = message;
- el.style.color = error ? "#ff8585" : "#9ee6a5";
+let currentUser = null;
+let currentProfile = null;
+
+/* ---------- Helpers ---------- */
+
+function showMessage(id, message, type = "success") {
+  const el = $(id);
+  el.textContent = message;
+  el.className = "message " + type;
+  el.style.color = type === "error" ? "#ff8585" : "#9ee6a5";
+}
+
+function clearMessage(id) {
+  const el = $(id);
+  el.textContent = "";
+  el.className = "message";
+}
+
+function setBusy(button, busy, label) {
+  button.disabled = busy;
+  if (busy) {
+    button.dataset.originalLabel = button.textContent;
+    button.textContent = label || "لطفاً صبر کنید...";
+  } else if (button.dataset.originalLabel) {
+    button.textContent = button.dataset.originalLabel;
+  }
+}
+
+/* باگ ۱: تعریف togglePassword */
+function togglePassword(inputId, btn) {
+  const input = $(inputId);
+  const hidden = input.type === "password";
+  input.type = hidden ? "text" : "password";
+  btn.textContent = hidden ? "🙈 مخفی" : "👁️ نمایش";
+}
+window.togglePassword = togglePassword;
+
+/* باگ ۱۰: ترجمه خطاهای رایج Appwrite به فارسی */
+function friendlyError(error) {
+  const msg = (error?.message || String(error)).toLowerCase();
+  if (msg.includes("already exists")) return "این ایمیل قبلاً ثبت شده است.";
+  if (msg.includes("invalid email") || msg.includes("invalid `email`")) return "ایمیل معتبر نیست.";
+  if (msg.includes("password")) return "رمز عبور معتبر نیست (حداقل ۸ کاراکتر).";
+  if (msg.includes("invalid credentials")) return "ایمیل یا رمز عبور اشتباه است.";
+  if (msg.includes("network") || msg.includes("fetch") || msg.includes("failed to fetch")) return "اتصال به سرور برقرار نشد. اینترنت خود را بررسی کنید.";
+  if (msg.includes("rate limit")) return "تعداد تلاش‌ها زیاد شد. کمی بعد دوباره امتحان کنید.";
+  return "خطای غیرمنتظره: " + (error?.message || "نامشخص");
+}
+
+/* باگ ۷ و ۸: مدیریت نمایش ناوبری و بخش‌ها */
+function updateAuthUI(isLoggedIn) {
+  document.querySelectorAll(".nav-guest").forEach(el => el.classList.toggle("hidden", isLoggedIn));
+  document.querySelectorAll(".nav-user").forEach(el => el.classList.toggle("hidden", !isLoggedIn));
+  document.querySelectorAll(".auth-section").forEach(el => el.classList.toggle("hidden", isLoggedIn));
 }
 
 function showDashboard(user, profile) {
- $("dashboard").classList.remove("hidden");
- $("coachPanel").classList.toggle("hidden", profile.role !== "coach");
- $("studentPanel").classList.toggle("hidden", profile.role !== "student");
- $("welcome").textContent = "خوش آمدید " + (profile.fullName || user.name || "");
- $("dashboard").scrollIntoView({behavior:"smooth"});
+  currentUser = user;
+  currentProfile = profile;
+  $("dashboard").classList.remove("hidden");
+  $("coachPanel").classList.toggle("hidden", profile.role !== "coach");
+  $("studentPanel").classList.toggle("hidden", profile.role !== "student");
+  $("welcome").textContent = "خوش آمدید " + (profile.fullName || user.name || "");
+  updateAuthUI(true);
+  $("dashboard").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function hideDashboard() {
+  currentUser = null;
+  currentProfile = null;
+  $("dashboard").classList.add("hidden");
+  updateAuthUI(false);
+}
+
+/* باگ ۳: استفاده از Query.equal به جای رشته خام */
 async function getProfile(user) {
- const result = await tablesDB.listRows({
-  databaseId: DATABASE_ID,
-  tableId: USERS_TABLE_ID,
-  queries: [
-   `equal("authUserId", ["${user.$id}"])`
-  ],
-  total: false
- });
- return result.rows[0] || null;
+  const result = await tablesDB.listRows({
+    databaseId: DATABASE_ID,
+    tableId: USERS_TABLE_ID,
+    queries: [Query.equal("authUserId", user.$id)],
+    total: false,
+  });
+  return result.rows[0] || null;
 }
 
-$("registerForm").addEventListener("submit", async event => {
- event.preventDefault();
+/* ---------- ثبت‌نام ---------- */
 
- const button = $("registerButton");
- button.disabled = true;
- showMessage("registerMessage", "در حال ایجاد حساب...");
+$("registerForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = $("registerButton");
+  if (button.disabled) return;
+  setBusy(button, true, "در حال ایجاد حساب...");
+  clearMessage("registerMessage");
 
- let createdUser = null;
-
- try {
   const fullName = $("name").value.trim();
   const phone = $("mobile").value.trim();
   const email = $("email").value.trim().toLowerCase();
   const password = $("password").value;
+  const confirm = $("passwordConfirm").value;
   const role = $("role").value;
 
-  createdUser = await account.create({
-   userId: ID.unique(),
-   email,
-   password,
-   name: fullName
-  });
-
-  await account.createEmailPasswordSession({email,password});
-
-  await tablesDB.createRow({
-   databaseId: DATABASE_ID,
-   tableId: USERS_TABLE_ID,
-   rowId: ID.unique(),
-   data: {
-    authUserId: createdUser.$id,
-    fullName,
-    phone,
-    role
-   },
-   permissions: [
-    Permission.read(Role.user(createdUser.$id)),
-    Permission.update(Role.user(createdUser.$id)),
-    Permission.delete(Role.user(createdUser.$id))
-   ]
-  });
-
-  showMessage("registerMessage", "حساب با موفقیت ساخته شد.");
-  $("registerForm").reset();
-
-  const profile = {fullName, phone, role};
-  showDashboard(createdUser, profile);
-
- } catch(error) {
-  console.error(error);
-  if(createdUser) {
-   showMessage(
-    "registerMessage",
-    "حساب ایجاد شده اما ذخیره مشخصات کامل نشد. لطفاً خطا را برای پشتیبانی ارسال کنید: " + error.message,
-    true
-   );
-  } else {
-   showMessage("registerMessage", "خطا در ثبت‌نام: " + error.message, true);
+  /* باگ ۵ و ۶: اعتبارسنجی سمت کلاینت */
+  if (!fullName || !phone || !email || !password) {
+    showMessage("registerMessage", "لطفاً تمام فیلدها را پر کنید.", "error");
+    setBusy(button, false);
+    return;
   }
- } finally {
-  button.disabled = false;
- }
+  if (!/^09\d{9}$/.test(phone.replace(/[\s-]/g, ""))) {
+    showMessage("registerMessage", "شماره موبایل باید به شکل ۰۹xxxxxxxxx باشد.", "error");
+    setBusy(button, false);
+    return;
+  }
+  if (password !== confirm) {
+    showMessage("registerMessage", "رمز عبور و تکرار آن یکسان نیستند.", "error");
+    setBusy(button, false);
+    return;
+  }
+
+  let createdUser = null;
+
+  try {
+    createdUser = await account.create({
+      userId: ID.unique(),
+      email,
+      password,
+      name: fullName,
+    });
+
+    await account.createEmailPasswordSession({ email, password });
+
+    await tablesDB.createRow({
+      databaseId: DATABASE_ID,
+      tableId: USERS_TABLE_ID,
+      rowId: ID.unique(),
+      data: {
+        authUserId: createdUser.$id,
+        fullName,
+        phone,
+        role,
+      },
+      permissions: [
+        Permission.read(Role.user(createdUser.$id)),
+        Permission.update(Role.user(createdUser.$id)),
+        Permission.delete(Role.user(createdUser.$id)),
+      ],
+    });
+
+    $("registerForm").reset();
+    showDashboard(createdUser, { fullName, phone, role });
+
+  } catch (error) {
+    console.error(error);
+
+    /* باگ ۴: rollback — اگر پروفایل ساخته نشد، session را ببند */
+    if (createdUser) {
+      try { await account.deleteSession({ sessionId: "current" }); } catch (_) {}
+    }
+    showMessage("registerMessage", friendlyError(error), "error");
+  } finally {
+    setBusy(button, false);
+  }
 });
 
-$("loginForm").addEventListener("submit", async event => {
- event.preventDefault();
+/* ---------- ورود ---------- */
 
- const button = $("loginButton");
- button.disabled = true;
- showMessage("loginMessage", "در حال بررسی اطلاعات...");
+$("loginForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = $("loginButton");
+  if (button.disabled) return;
+  setBusy(button, true, "در حال بررسی...");
+  clearMessage("loginMessage");
 
- try {
   const email = $("loginEmail").value.trim().toLowerCase();
   const password = $("loginPassword").value;
 
-  await account.createEmailPasswordSession({email,password});
-
-  const user = await account.get();
-  const profile = await getProfile(user);
-
-  if(!profile) {
-   showMessage("loginMessage", "حساب وارد شد اما پروفایل کاربر پیدا نشد.", true);
-   return;
+  if (!email || !password) {
+    showMessage("loginMessage", "ایمیل و رمز عبور را وارد کنید.", "error");
+    setBusy(button, false);
+    return;
   }
 
-  showMessage("loginMessage", "ورود موفق بود.");
-  showDashboard(user, profile);
+  try {
+    await account.createEmailPasswordSession({ email, password });
+    const user = await account.get();
+    const profile = await getProfile(user);
 
- } catch(error) {
-  console.error(error);
-  showMessage("loginMessage", "ورود ناموفق: " + error.message, true);
- } finally {
-  button.disabled = false;
- }
+    if (!profile) {
+      /* کاربری که قبلاً ثبت‌نام کرده ولی پروفایلش ساخته نشده */
+      showMessage("loginMessage",
+        "حساب شما ناقص است (پروفایل پیدا نشد). لطفاً با پشتیبانی تماس بگیرید.",
+        "error");
+      await account.deleteSession({ sessionId: "current" });
+      return;
+    }
+
+    $("loginForm").reset();
+    showDashboard(user, profile);
+
+  } catch (error) {
+    console.error(error);
+    showMessage("loginMessage", friendlyError(error), "error");
+  } finally {
+    setBusy(button, false);
+  }
 });
 
-$("logoutButton").addEventListener("click", async () => {
- try {
-  await account.deleteSession({sessionId:"current"});
-  $("dashboard").classList.add("hidden");
-  showMessage("loginMessage", "با موفقیت خارج شدید.");
- } catch(error) {
-  showMessage("loginMessage", "خطا در خروج: " + error.message, true);
- }
+/* ---------- خروج ---------- */
+
+async function doLogout() {
+  try {
+    await account.deleteSession({ sessionId: "current" });
+    hideDashboard();
+    showMessage("loginMessage", "با موفقیت خارج شدید.", "success");
+  } catch (error) {
+    showMessage("loginMessage", friendlyError(error), "error");
+  }
+}
+
+$("logoutButton").addEventListener("click", doLogout);
+$("navLogout").addEventListener("click", (e) => {
+  e.preventDefault();
+  doLogout();
 });
+
+/* ---------- بازیابی نشست ---------- */
 
 async function restoreSession() {
- try {
-  const user = await account.get();
-  const profile = await getProfile(user);
-  if(profile) showDashboard(user, profile);
- } catch(error) {
-  console.log("کاربری وارد نشده است.");
- }
+  try {
+    const user = await account.get();
+    const profile = await getProfile(user);
+    if (profile) showDashboard(user, profile);
+    else updateAuthUI(false);
+  } catch {
+    /* کاربر وارد نشده */
+    updateAuthUI(false);
+  }
 }
 
 restoreSession();
